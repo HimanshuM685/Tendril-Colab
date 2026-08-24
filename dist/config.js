@@ -19,10 +19,12 @@ export const config = {
     apiKey: process.env.TENDRIL_API_KEY ?? "",
     label: process.env.NODE_LABEL ?? "colab-gpu-node",
     pricePerHourUsd: Number(process.env.PRICE_PER_HOUR_USD ?? 1.0),
+    gpu: process.env.GPU_NAME ?? process.env.GPU ?? "",
     sshBasePort: Number(process.env.SSH_BASE_PORT ?? 2222),
     tunnelMode: (process.env.TUNNEL_MODE ?? "bore"),
     heartbeatIntervalMs: Number(process.env.HEARTBEAT_INTERVAL_MS ?? 10_000),
     sandbox: {
+        gpus: process.env.SANDBOX_GPUS ?? "all",
         boreServer: "bore.pub",
         boreSecret: "",
     },

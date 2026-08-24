@@ -24,7 +24,7 @@ async function main() {
     console.log("==================================================");
     console.log("  🌱 Tendril Contributor Node (Google Colab / Native Linux)");
     console.log("==================================================");
-    const specs = await detectSpecs();
+    const specs = await detectSpecs(config.gpu);
     console.log(`[agent] Registry URL: ${config.registryUrl}`);
     console.log(`[agent] Specs: ${specs.cpuCores} CPU, ${specs.ramMb} MB RAM, GPU=${specs.gpu ?? "none"}`);
     console.log(`[agent] Advertised Rate: $${config.pricePerHourUsd}/hr`);

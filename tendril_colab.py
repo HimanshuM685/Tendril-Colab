@@ -28,7 +28,7 @@ DEFAULT_REGISTRY_URL = "https://tendrilregister.007575.xyz"
 BORE_RE = re.compile(r"listening at ([a-zA-Z0-9.\-]+):(\d+)", re.IGNORECASE)
 
 class ColabContributor:
-    def __init__(self, api_key: str, registry_url: str, label: str, price_per_hour: float, tunnel_mode: str):
+    def __init__(self, api_key: str, registry_url: str, label: str, price_per_hour: float, tunnel_mode: str, gpu: str = "", gpus: str = "all"):
         self.api_key = api_key
         self.registry_url = registry_url.rstrip("/")
         if not self.registry_url.startswith(("http://", "https://")):
@@ -37,6 +37,8 @@ class ColabContributor:
         self.label = label
         self.price_per_hour = price_per_hour
         self.tunnel_mode = tunnel_mode
+        self.gpu = gpu
+        self.gpus = gpus
         self.node_id = None
         self.bore_server = "bore.pub"
         self.bore_secret = ""
@@ -52,13 +54,14 @@ class ColabContributor:
         except Exception:
             pass
 
-        gpu_name = None
-        try:
-            res = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
-                                 capture_output=True, text=True, check=True)
-            gpu_name = res.stdout.strip().split("\n")[0]
-        except Exception:
-            pass
+        gpu_name = self.gpu or None
+        if not gpu_name:
+            try:
+                res = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+                                     capture_output=True, text=True, check=True)
+                gpu_name = res.stdout.strip().split("\n")[0]
+            except Exception:
+                pass
 
         return {
             "label": self.label,
@@ -141,6 +144,7 @@ class ColabContributor:
             except Exception:
                 pass
 
+        gpus = msg.get("limits", {}).get("gpus") or self.gpus or "all"
         sshd_config_str = f"""
 Port {local_port}
 ListenAddress 127.0.0.1
@@ -148,6 +152,7 @@ PermitRootLogin yes
 PasswordAuthentication {password_auth}
 PubkeyAuthentication {pubkey_auth}
 {"AuthorizedKeysFile " + str(auth_keys) if pubkey_auth == "yes" else ""}
+SetEnv CUDA_VISIBLE_DEVICES={gpus}
 StrictModes no
 UsePAM no
 Subsystem sftp internal-sftp
@@ -306,6 +311,8 @@ def main():
     parser.add_argument("--registry", default=os.getenv("REGISTRY_URL", DEFAULT_REGISTRY_URL), help="Tendril Registry URL")
     parser.add_argument("--label", default=os.getenv("NODE_LABEL", "colab-gpu-node"), help="Node label")
     parser.add_argument("--price", type=float, default=float(os.getenv("PRICE_PER_HOUR_USD", 1.0)), help="Price per hour USD")
+    parser.add_argument("--gpu", default=os.getenv("GPU_NAME", os.getenv("GPU", "")), help="Override GPU name (e.g. 'NVIDIA T4')")
+    parser.add_argument("--gpus", default=os.getenv("SANDBOX_GPUS", "all"), help="GPU devices allocation (default: 'all')")
     parser.add_argument("--tunnel-mode", default=os.getenv("TUNNEL_MODE", "bore"), choices=["bore", "local"], help="Tunnel mode")
 
     args = parser.parse_args()
@@ -319,7 +326,9 @@ def main():
         registry_url=args.registry,
         label=args.label,
         price_per_hour=args.price,
-        tunnel_mode=args.tunnel_mode
+        tunnel_mode=args.tunnel_mode,
+        gpu=args.gpu,
+        gpus=args.gpus
     )
     agent.start()
 

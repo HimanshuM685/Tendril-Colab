@@ -77,10 +77,11 @@ const BORE_RE = /listening at ([a-zA-Z0-9.\-]+):(\d+)/i;
 /** Start a native OpenSSH daemon and bore tunnel on Google Colab / Linux host. */
 export async function startNativeSandbox(
   leaseId: string,
-  _limits: SandboxLimits,
+  limits: SandboxLimits,
   sshPassword: string | null,
   sshPubKey: string | null,
 ): Promise<SandboxEndpoint> {
+  const gpus = limits.gpus || config.sandbox.gpus || "all";
   const sshdBin = await ensureSshdReady();
   const localPort = await getFreePort();
   const configDir = `/tmp/tendril-ssh-${leaseId}`;
@@ -118,6 +119,7 @@ PermitRootLogin yes
 PasswordAuthentication ${passwordAuth}
 PubkeyAuthentication ${pubkeyAuth}
 ${pubkeyAuth === "yes" ? `AuthorizedKeysFile ${authKeysPath}` : ""}
+SetEnv CUDA_VISIBLE_DEVICES=${gpus}
 StrictModes no
 UsePAM no
 Subsystem sftp internal-sftp

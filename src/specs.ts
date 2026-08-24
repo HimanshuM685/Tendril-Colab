@@ -10,10 +10,10 @@ export interface SystemSpecs {
   gpu: string | null;
 }
 
-export async function detectSpecs(): Promise<SystemSpecs> {
+export async function detectSpecs(gpuOverride?: string | null): Promise<SystemSpecs> {
   const cpuCores = os.cpus().length;
   const ramMb = Math.round(os.totalmem() / (1024 * 1024));
-  const gpu = await detectGpu();
+  const gpu = (gpuOverride && gpuOverride.trim()) ? gpuOverride.trim() : await detectGpu();
   return { cpuCores, ramMb, gpu };
 }
 

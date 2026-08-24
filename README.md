@@ -25,7 +25,7 @@ Open a new notebook in Google Colab and run:
 !git clone https://github.com/HimanshuM685/Tendril-Colab.git /content/Tendril-Colab
 %cd /content/Tendril-Colab
 !bash setup.sh
-!python3 tendril_colab.py --api-key "tnd_YOUR_API_KEY_HERE" --label "colab-gpu" --price 1.0
+!python3 tendril_colab.py --api-key "tnd_YOUR_API_KEY_HERE" --label "colab-gpu" --price 1.0 --gpu "NVIDIA T4" --gpus "all"
 ```
 
 ### Method 2: Node.js / TypeScript
@@ -34,7 +34,7 @@ Open a new notebook in Google Colab and run:
 !git clone https://github.com/HimanshuM685/Tendril-Colab.git /content/Tendril-Colab
 %cd /content/Tendril-Colab
 !npm install
-!export TENDRIL_API_KEY="tnd_YOUR_API_KEY_HERE" && npm start
+!export TENDRIL_API_KEY="tnd_YOUR_API_KEY_HERE" GPU_NAME="NVIDIA T4" SANDBOX_GPUS="all" && npm start
 ```
 
 ### Method 3: Jupyter Notebook
@@ -53,6 +53,8 @@ Configuration can be passed via command-line options or environment variables:
 | `--registry` | `REGISTRY_URL` | `https://tendrilregister.007575.xyz` | Tendril Registry WebSocket URL |
 | `--label` | `NODE_LABEL` | `colab-gpu-node` | Display label for your node in the registry |
 | `--price` | `PRICE_PER_HOUR_USD` | `1.00` | Advertised price in USD per hour |
+| `--gpu` | `GPU_NAME` / `GPU` | *(auto-detected)* | Override GPU name string (e.g. `"NVIDIA T4"`, `"NVIDIA L4"`, `"NVIDIA A100-SXM4-40GB"`) |
+| `--gpus` | `SANDBOX_GPUS` | `"all"` | GPU device allocation (`"all"` passes all NVIDIA GPUs to SSH session via CUDA) |
 | `--tunnel-mode` | `TUNNEL_MODE` | `bore` | `bore` (public reverse tunnel) or `local` (loopback) |
 
 ---
